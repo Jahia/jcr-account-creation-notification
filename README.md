@@ -4,7 +4,8 @@ Sends an email notification whenever a JCR user account (`jnt:user`) is created 
 
 ## Requirements
 
-- Jahia 8.2.1.0 or later
+- Jahia 8.2.3.11 or later
+- `app-shell` module 4.1 or later
 - `graphql-dxm-provider` module
 - `richtext-ckeditor5` module
 - A mail server configured in Jahia (**Administration → Server settings → Configuration → Mail server**)
