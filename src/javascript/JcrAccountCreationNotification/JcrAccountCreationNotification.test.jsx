@@ -1,4 +1,5 @@
 import React from 'react';
+import {vi} from 'vitest';
 import {render, screen, fireEvent, waitFor} from '@testing-library/react';
 import {useMutation, useQuery} from '@apollo/client';
 import {JcrAccountCreationNotificationAdmin} from './JcrAccountCreationNotification';
@@ -21,7 +22,7 @@ describe('JcrAccountCreationNotificationAdmin', () => {
     beforeEach(() => {
         useQuery.mockReset();
         useMutation.mockReset();
-        useMutation.mockReturnValue([jest.fn(), {loading: false}]);
+        useMutation.mockReturnValue([vi.fn(), {loading: false}]);
     });
 
     it('shows a loader while the settings query is loading', () => {
@@ -76,7 +77,7 @@ describe('JcrAccountCreationNotificationAdmin', () => {
     });
 
     it('does not call the mutation when the recipient is invalid', () => {
-        const save = jest.fn();
+        const save = vi.fn();
         useMutation.mockReturnValue([save, {loading: false}]);
         mockQuery({data: SETTINGS});
         render(<JcrAccountCreationNotificationAdmin/>);
@@ -87,7 +88,7 @@ describe('JcrAccountCreationNotificationAdmin', () => {
     });
 
     it('calls the mutation with the form values on save', async () => {
-        const save = jest.fn().mockResolvedValue({data: {jcrAccountCreationNotification: {saveSettings: true}}});
+        const save = vi.fn().mockResolvedValue({data: {jcrAccountCreationNotification: {saveSettings: true}}});
         useMutation.mockReturnValue([save, {loading: false}]);
         mockQuery({data: SETTINGS});
         render(<JcrAccountCreationNotificationAdmin/>);
@@ -105,7 +106,7 @@ describe('JcrAccountCreationNotificationAdmin', () => {
 
     it('guards against double-submit', async () => {
         let resolve;
-        const save = jest.fn(() => new Promise(r => {
+        const save = vi.fn(() => new Promise(r => {
             resolve = r;
         }));
         useMutation.mockReturnValue([save, {loading: false}]);

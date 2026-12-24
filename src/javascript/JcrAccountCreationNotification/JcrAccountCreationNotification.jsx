@@ -19,7 +19,7 @@ import {
     TextTransformation,
     Underline
 } from 'ckeditor5';
-import styles from './JcrAccountCreationNotification.scss';
+import styles from './JcrAccountCreationNotification.module.scss';
 import {GET_SETTINGS, SAVE_SETTINGS} from './JcrAccountCreationNotification.gql';
 import {isValidEmail} from './emailValidation';
 
