@@ -1,6 +1,6 @@
 import React from 'react';
 import {vi} from 'vitest';
-import {render, screen, fireEvent, waitFor} from '@testing-library/react';
+import {render, screen, fireEvent, waitFor, within} from '@testing-library/react';
 import {useMutation, useQuery} from '@apollo/client';
 import {JcrAccountCreationNotificationAdmin} from './JcrAccountCreationNotification';
 
@@ -36,6 +36,14 @@ describe('JcrAccountCreationNotificationAdmin', () => {
         render(<JcrAccountCreationNotificationAdmin/>);
         const alert = screen.getByRole('alert');
         expect(alert).toHaveTextContent('label.loadError');
+    });
+
+    it('shows the title and the Save button in the page header', () => {
+        mockQuery({data: SETTINGS});
+        render(<JcrAccountCreationNotificationAdmin/>);
+        const header = within(screen.getByRole('banner'));
+        expect(header.getByRole('heading', {level: 1, name: 'label.title'})).toBeInTheDocument();
+        expect(header.getByRole('button', {name: 'label.save'})).toBeEnabled();
     });
 
     it('hydrates the form from the query data', () => {

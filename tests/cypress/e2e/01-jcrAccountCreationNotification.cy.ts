@@ -120,7 +120,7 @@ describe('JCR Account Creation Notification', () => {
         });
 
         it('shows the admin panel title', () => {
-            cy.contains('JCR Account Creation Notification Settings').should('be.visible');
+            cy.contains('h1', 'JCR Account Creation Notification Settings').should('be.visible');
         });
 
         it('shows recipient and sender input fields', () => {
