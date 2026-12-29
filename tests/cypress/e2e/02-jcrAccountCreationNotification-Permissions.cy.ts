@@ -102,13 +102,13 @@ describe('JCR Account Creation Notification — permission enforcement', () => {
         it('hides the admin panel from a user without the permission', () => {
             cy.login(DENIED_USER, PASSWORD);
             cy.visit(ADMIN_PATH, {failOnStatusCode: false});
-            cy.contains('JCR Account Creation Notification Settings').should('not.exist');
+            cy.contains('h1', 'JCR Account Creation Notification Settings').should('not.exist');
         });
 
         it('shows the admin panel to a user granted only the module permission', () => {
             cy.login(ALLOWED_USER, PASSWORD);
             cy.visit(ADMIN_PATH);
-            cy.contains('JCR Account Creation Notification Settings').should('be.visible');
+            cy.contains('h1', 'JCR Account Creation Notification Settings').should('be.visible');
         });
     });
 });

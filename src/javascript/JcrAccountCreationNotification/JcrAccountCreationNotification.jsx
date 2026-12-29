@@ -1,7 +1,7 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {useMutation, useQuery} from '@apollo/client';
 import {useTranslation} from 'react-i18next';
-import {Button, Loader, Typography} from '@jahia/moonstone';
+import {Button, Header, Input, LayoutContent, Loader, Paper, Typography} from '@jahia/moonstone';
 import {CKEditor} from '@ckeditor/ckeditor5-react';
 import {
     Autoformat,
@@ -231,30 +231,54 @@ export const JcrAccountCreationNotificationAdmin = () => {
 
     const hasErrors = Boolean(errors.recipient || errors.sender);
 
-    if (loading) {
+    if (loading || error) {
         return (
-            <div className={styles.jacn_loading} role="status">
-                <span className={styles.jacn_sr_only}>{t('label.loading')}</span>
-                <Loader size="big"/>
-            </div>
-        );
-    }
-
-    if (error) {
-        return (
-            <div className={styles.jacn_container}>
-                <div className={styles.jacn_header}>
-                    <h2>{t('label.title')}</h2>
-                </div>
-                <div role="alert" className={`${styles.jacn_alert} ${styles['jacn_alert--error']}`}>
-                    <span className={styles.jacn_alertIcon} aria-hidden="true">✕</span> {t('label.loadError')}
-                </div>
-            </div>
+            <LayoutContent hasPadding className={styles.jacn_layout} header={<Header title={t('label.title')}/>}>
+                {loading ? (
+                    <div className={styles.jacn_loading} role="status">
+                        <span className={styles.jacn_sr_only}>{t('label.loading')}</span>
+                        <Loader size="big"/>
+                    </div>
+                ) : (
+                    <div role="alert" className={`${styles.jacn_alert} ${styles['jacn_alert--error']}`}>
+                        <span className={styles.jacn_alertIcon} aria-hidden="true">✕</span> {t('label.loadError')}
+                    </div>
+                )}
+            </LayoutContent>
         );
     }
 
     return (
-        <div className={styles.jacn_container}>
+        <LayoutContent
+            hasPadding
+            className={styles.jacn_layout}
+            header={
+                <>
+                    <Header
+                        title={t('label.title')}
+                        mainActions={
+                            <Button
+                                type="button"
+                                size="big"
+                                label={t('label.save')}
+                                isDisabled={saving || hasErrors}
+                                onClick={handleSave}
+                            />
+                        }
+                    />
+                    {saveStatus === 'success' && (
+                        <div aria-hidden="true" className={`${styles.jacn_alert} ${styles.jacn_headerAlert} ${styles['jacn_alert--success']}`}>
+                            <span className={styles.jacn_alertIcon} aria-hidden="true">✓</span> {t('label.saveSuccess')}
+                        </div>
+                    )}
+                    {saveStatus === 'error' && (
+                        <div aria-hidden="true" className={`${styles.jacn_alert} ${styles.jacn_headerAlert} ${styles['jacn_alert--error']}`}>
+                            <span className={styles.jacn_alertIcon} aria-hidden="true">✕</span> {t('label.saveError')}
+                        </div>
+                    )}
+                </>
+            }
+        >
             {/* SC 4.1.3: two fixed-role live regions always in DOM — AT registers roles at mount */}
             <div
                 role="status"
@@ -273,131 +297,110 @@ export const JcrAccountCreationNotificationAdmin = () => {
                 {saveStatus === 'error' ? t('label.saveError') : ''}
             </div>
 
-            <div className={styles.jacn_header}>
-                <h2>{t('label.title')}</h2>
-            </div>
+            <Paper className={styles.jacn_card}>
+                <Typography className={styles.jacn_description}>{t('label.description')}</Typography>
 
-            <div className={styles.jacn_description}>
-                <Typography>{t('label.description')}</Typography>
-            </div>
-
-            <div ref={formRef} tabIndex={-1} aria-label={t('label.title')} className={styles.jacn_form}>
-                <div className={styles.jacn_fieldGroup}>
-                    <label className={styles.jacn_label} htmlFor="jacn-recipient">
-                        {t('label.recipient')}
-                    </label>
-                    <span id="jacn-recipient-hint" className={styles.jacn_sr_only}>
-                        {t('label.recipientPlaceholder')}
-                    </span>
-                    <input
-                        ref={recipientInputRef}
-                        type="email"
-                        id="jacn-recipient"
-                        className={`${styles.jacn_input}${errors.recipient ? ` ${styles['jacn_input--error']}` : ''}`}
-                        value={formState.recipient}
-                        placeholder={t('label.recipientPlaceholder')}
-                        autoComplete="email"
-                        aria-invalid={errors.recipient ? 'true' : undefined}
-                        aria-describedby={['jacn-recipient-hint', errors.recipient ? 'jacn-recipient-error' : ''].filter(Boolean).join(' ')}
-                        onChange={handleChange('recipient')}
-                        onBlur={handleBlur('recipient')}
-                    />
-                    {errors.recipient && (
-                        <span id="jacn-recipient-error" className={styles.jacn_errorMsg}>{errors.recipient}</span>
-                    )}
-                </div>
-
-                <div className={styles.jacn_fieldGroup}>
-                    <label className={styles.jacn_label} htmlFor="jacn-sender">
-                        {t('label.sender')}
-                    </label>
-                    <span id="jacn-sender-hint" className={styles.jacn_sr_only}>
-                        {t('label.senderPlaceholder')}
-                    </span>
-                    <input
-                        ref={senderInputRef}
-                        type="email"
-                        id="jacn-sender"
-                        className={`${styles.jacn_input}${errors.sender ? ` ${styles['jacn_input--error']}` : ''}`}
-                        value={formState.sender}
-                        placeholder={t('label.senderPlaceholder')}
-                        autoComplete="email"
-                        aria-invalid={errors.sender ? 'true' : undefined}
-                        aria-describedby={['jacn-sender-hint', errors.sender ? 'jacn-sender-error' : ''].filter(Boolean).join(' ')}
-                        onChange={handleChange('sender')}
-                        onBlur={handleBlur('sender')}
-                    />
-                    {errors.sender && (
-                        <span id="jacn-sender-error" className={styles.jacn_errorMsg}>{errors.sender}</span>
-                    )}
-                </div>
-
-                <div className={styles.jacn_fieldGroup}>
-                    <label className={styles.jacn_label} htmlFor="jacn-subject">
-                        {t('label.subject')}
-                    </label>
-                    <input
-                        type="text"
-                        id="jacn-subject"
-                        className={styles.jacn_input}
-                        value={formState.subject}
-                        aria-describedby="jacn-subject-hint"
-                        onChange={handleChange('subject')}
-                    />
-                    <span id="jacn-subject-hint" className={styles.jacn_fieldHint}>{t('label.subjectHint')}</span>
-                </div>
-
-                <div className={styles.jacn_fieldGroup}>
-                    {/* Label and hint MUST precede the editor so the aria-labelledby/
-                        aria-describedby targets exist in the DOM when onReady wires them. */}
-                    <span id="jacn-body-label" className={styles.jacn_label}>
-                        {t('label.body')}
-                    </span>
-                    <span id="jacn-body-hint" className={styles.jacn_fieldHint}>{t('label.bodyHint')}</span>
-                    <div
-                        className={`${styles.jacn_editor}${saving ? ` ${styles['jacn_editor--disabled']}` : ''}`}
-                    >
-                        <CKEditor
-                            editor={ClassicEditor}
-                            config={editorConfig}
-                            disabled={saving}
-                            data={formState.body}
-                            onChange={handleBodyChange}
-                            onReady={editor => {
-                                const root = editor.editing.view.getDomRoot();
-                                root.setAttribute('aria-labelledby', 'jacn-body-label');
-                                root.setAttribute('aria-describedby', 'jacn-body-hint');
-                                // SC 4.1.2: distinguish this toolbar from any other on the page
-                                const toolbarEl = editor.ui.view.toolbar?.element;
-                                if (toolbarEl) {
-                                    toolbarEl.setAttribute('aria-label', t('label.bodyToolbarLabel'));
-                                }
-                            }}
+                <div ref={formRef} tabIndex={-1} aria-label={t('label.title')} className={styles.jacn_form}>
+                    <div className={styles.jacn_fieldGroup}>
+                        <label className={styles.jacn_label} htmlFor="jacn-recipient">
+                            {t('label.recipient')}
+                        </label>
+                        <span id="jacn-recipient-hint" className={styles.jacn_sr_only}>
+                            {t('label.recipientPlaceholder')}
+                        </span>
+                        <Input
+                            ref={recipientInputRef}
+                            type="email"
+                            size="big"
+                            id="jacn-recipient"
+                            className={`${styles.jacn_input}${errors.recipient ? ` ${styles['jacn_input--error']}` : ''}`}
+                            value={formState.recipient}
+                            placeholder={t('label.recipientPlaceholder')}
+                            autoComplete="email"
+                            aria-invalid={errors.recipient ? 'true' : undefined}
+                            aria-describedby={['jacn-recipient-hint', errors.recipient ? 'jacn-recipient-error' : ''].filter(Boolean).join(' ')}
+                            onChange={handleChange('recipient')}
+                            onBlur={handleBlur('recipient')}
                         />
+                        {errors.recipient && (
+                            <span id="jacn-recipient-error" className={styles.jacn_errorMsg}>{errors.recipient}</span>
+                        )}
+                    </div>
+
+                    <div className={styles.jacn_fieldGroup}>
+                        <label className={styles.jacn_label} htmlFor="jacn-sender">
+                            {t('label.sender')}
+                        </label>
+                        <span id="jacn-sender-hint" className={styles.jacn_sr_only}>
+                            {t('label.senderPlaceholder')}
+                        </span>
+                        <Input
+                            ref={senderInputRef}
+                            type="email"
+                            size="big"
+                            id="jacn-sender"
+                            className={`${styles.jacn_input}${errors.sender ? ` ${styles['jacn_input--error']}` : ''}`}
+                            value={formState.sender}
+                            placeholder={t('label.senderPlaceholder')}
+                            autoComplete="email"
+                            aria-invalid={errors.sender ? 'true' : undefined}
+                            aria-describedby={['jacn-sender-hint', errors.sender ? 'jacn-sender-error' : ''].filter(Boolean).join(' ')}
+                            onChange={handleChange('sender')}
+                            onBlur={handleBlur('sender')}
+                        />
+                        {errors.sender && (
+                            <span id="jacn-sender-error" className={styles.jacn_errorMsg}>{errors.sender}</span>
+                        )}
+                    </div>
+
+                    <div className={styles.jacn_fieldGroup}>
+                        <label className={styles.jacn_label} htmlFor="jacn-subject">
+                            {t('label.subject')}
+                        </label>
+                        <Input
+                            type="text"
+                            size="big"
+                            id="jacn-subject"
+                            className={styles.jacn_input}
+                            value={formState.subject}
+                            aria-describedby="jacn-subject-hint"
+                            onChange={handleChange('subject')}
+                        />
+                        <span id="jacn-subject-hint" className={styles.jacn_fieldHint}>{t('label.subjectHint')}</span>
+                    </div>
+
+                    <div className={styles.jacn_fieldGroup}>
+                        {/* Label and hint MUST precede the editor so the aria-labelledby/
+                            aria-describedby targets exist in the DOM when onReady wires them. */}
+                        <span id="jacn-body-label" className={styles.jacn_label}>
+                            {t('label.body')}
+                        </span>
+                        <span id="jacn-body-hint" className={styles.jacn_fieldHint}>{t('label.bodyHint')}</span>
+                        <div
+                            className={`${styles.jacn_editor}${saving ? ` ${styles['jacn_editor--disabled']}` : ''}`}
+                        >
+                            <CKEditor
+                                editor={ClassicEditor}
+                                config={editorConfig}
+                                disabled={saving}
+                                data={formState.body}
+                                onChange={handleBodyChange}
+                                onReady={editor => {
+                                    const root = editor.editing.view.getDomRoot();
+                                    root.setAttribute('aria-labelledby', 'jacn-body-label');
+                                    root.setAttribute('aria-describedby', 'jacn-body-hint');
+                                    // SC 4.1.2: distinguish this toolbar from any other on the page
+                                    const toolbarEl = editor.ui.view.toolbar?.element;
+                                    if (toolbarEl) {
+                                        toolbarEl.setAttribute('aria-label', t('label.bodyToolbarLabel'));
+                                    }
+                                }}
+                            />
+                        </div>
                     </div>
                 </div>
-            </div>
-
-            <div className={styles.jacn_actions}>
-                {saveStatus === 'success' && (
-                    <div aria-hidden="true" className={`${styles.jacn_alert} ${styles['jacn_alert--success']}`}>
-                        <span className={styles.jacn_alertIcon} aria-hidden="true">✓</span> {t('label.saveSuccess')}
-                    </div>
-                )}
-                {saveStatus === 'error' && (
-                    <div aria-hidden="true" className={`${styles.jacn_alert} ${styles['jacn_alert--error']}`}>
-                        <span className={styles.jacn_alertIcon} aria-hidden="true">✕</span> {t('label.saveError')}
-                    </div>
-                )}
-                <Button
-                    label={t('label.save')}
-                    type="button"
-                    variant="primary"
-                    isDisabled={saving || hasErrors}
-                    onClick={handleSave}
-                />
-            </div>
-        </div>
+            </Paper>
+        </LayoutContent>
     );
 };
 

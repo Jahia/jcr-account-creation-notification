@@ -17,32 +17,31 @@
     padding: 3rem;
 }
 
-.jacn_container {
-    padding: 1.5rem 2rem;
-    max-width: 700px;
+/* The wrapper of LayoutContent wraps its flex column, so the content takes the width of the page. */
+.jacn_layout {
+    flex-wrap: nowrap;
+    width: 100%;
 }
 
-.jacn_header {
-    margin-bottom: 0.5rem;
-
-    h2 {
-        font-size: 1.25rem;
-        font-weight: 600;
-        margin: 0;
-    }
+/* The white card that holds the content of the page, on the grey background of the administration. */
+.jacn_card {
+    box-sizing: border-box;
+    width: 100%;
 }
 
-.jacn_description {
-    margin-bottom: 1.5rem;
-    /* #595959 on white ≈ 7.0:1 — replaces #666 which could fail on grey panel backgrounds */
-    color: #595959;
+/* The doubled class outranks the margin that Moonstone resets on Typography. */
+.jacn_description.jacn_description {
+    margin-bottom: var(--moon-spacing-medium);
 }
 
 .jacn_form {
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
-    margin-bottom: 1.75rem;
+    max-width: 700px;
+
+    /* The form takes the focus once loaded: the ring stays clear of the labels */
+    outline-offset: 6px;
 }
 
 .jacn_fieldGroup {
@@ -58,36 +57,28 @@
 }
 
 .jacn_input {
-    width: 420px;
-    padding: 6px 10px;
-    /* #767676 on white = 4.54:1 — replaces #ccc which was ~1.6:1 (fails SC 1.4.11) */
-    border: 1px solid #767676;
-    border-radius: 4px;
-    font-size: 0.875rem;
+    width: min(420px, 100%);
+}
 
-    /* :focus fallback for browsers without :focus-visible (SC 2.4.7 Focus Visible) */
-    &:focus {
-        /* 2px outline replaces outline:none */
+/* The doubled class outranks the light border of the Moonstone Input. #767676 on white = 4.54:1 (SC 1.4.11). */
+.jacn_input.jacn_input {
+    border-color: #767676;
+
+    /* SC 2.4.7 Focus Visible */
+    /* Moonstone draws a pale focus outline (1.74:1 on white) with a rule of high specificity: the repeated pseudo-class outranks it. */
+    &:focus-within:focus-within {
         outline: 2px solid #0077cc;
         outline-offset: 2px;
         border-color: #0077cc;
     }
+}
 
-    /* :focus-visible — keyboard focus ring without showing it on mouse click */
-    &:focus-visible {
-        outline: 2px solid #0077cc;
-        outline-offset: 2px;
-        border-color: #0077cc;
-    }
+.jacn_input--error.jacn_input--error {
+    border-color: #b71c1c;
 
-    &--error {
+    &:focus-within:focus-within {
+        outline-color: #b71c1c;
         border-color: #b71c1c;
-
-        &:focus,
-        &:focus-visible {
-            outline-color: #b71c1c;
-            border-color: #b71c1c;
-        }
     }
 }
 
@@ -105,7 +96,7 @@
 }
 
 .jacn_editor {
-    width: 700px;
+    width: 100%;
     /* #767676 on white = 4.54:1 — replaces #ccc which was ~1.6:1 (fails SC 1.4.11) */
     border: 1px solid #767676;
     border-radius: 4px;
@@ -115,13 +106,6 @@
         opacity: 0.6;
         pointer-events: none;
     }
-}
-
-.jacn_actions {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    align-items: flex-start;
 }
 
 .jacn_alert {
@@ -147,6 +131,12 @@
         /* #b71c1c on #fdecea ≈ 7.1:1 (AAA) */
         color: #b71c1c;
     }
+}
+
+/* Sits between the header and the scrolling content, so the outcome of a save stays visible next to the Save button. */
+.jacn_headerAlert {
+    width: auto;
+    margin: var(--moon-spacing-medium) var(--moon-spacing-large) 0;
 }
 
 .jacn_alertIcon {
